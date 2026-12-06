@@ -5,6 +5,10 @@
 
 ---
 
+## v1.9.0 (2026-12-06) — Mises à jour post-quantiques
+
+- Le manifeste `latest.json` porte une signature ML-DSA-65 en plus de la signature minisign ; l'appli refuse une mise à jour sans les deux. Les anciennes versions continuent de se mettre à jour.
+
 ## v1.8.0 — non publiée
 
 ### Sécurité

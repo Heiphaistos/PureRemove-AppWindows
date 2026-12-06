@@ -1,3 +1,4 @@
+mod pq_update;
 pub mod commands;
 pub mod image_processor;
 pub mod ml_engine;
@@ -20,6 +21,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            crate::pq_update::update_verify_pq,
             process_single_image,
             process_batch_images,
             process_clipboard_image,

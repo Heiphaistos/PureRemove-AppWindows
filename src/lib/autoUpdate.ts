@@ -1,5 +1,6 @@
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { invoke } from "@tauri-apps/api/core";
 
 const KEY = "pureremove.autoUpdate";
 
@@ -18,7 +19,10 @@ export function shouldCheckAtStartup(dev: boolean, enabled: boolean): boolean {
 }
 
 export async function findUpdate(): Promise<Update | null> {
-  return check();
+  const update = await check();
+  // Signature post-quantique (ML-DSA-65) du manifeste : refus sans elle (voir pq_update.rs).
+  if (update) await invoke("update_verify_pq", { raw: update.rawJson });
+  return update;
 }
 
 /** Télécharge (progression 0-100, ou null si taille inconnue), installe puis relance. */
