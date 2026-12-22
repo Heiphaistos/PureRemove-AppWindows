@@ -60,6 +60,15 @@ fn ensure_model(app: &AppHandle) -> Result<(), String> {
 
 // ─── Commandes ────────────────────────────────────────────────────────────────
 
+/// Entrées image seulement (même liste que ACCEPTED_EXTENSIONS du front) : le résultat revient en data-URL à
+/// l'interface, la commande ne doit pas servir à lire n'importe quel fichier.
+fn check_image_input(path: &std::path::Path) -> Result<(), String> {
+    const OK: &[&str] = &["png", "jpg", "jpeg", "webp", "svg", "bmp", "gif", "tif", "tiff", "ico",
+        "tga", "pnm", "pbm", "pgm", "ppm", "hdr", "ff", "qoi"];
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+    if OK.contains(&ext.as_str()) { Ok(()) } else { Err(format!("Format non pris en charge : .{ext}")) }
+}
+
 #[tauri::command]
 pub async fn process_single_image(
     app: AppHandle,
@@ -69,6 +78,7 @@ pub async fn process_single_image(
     ensure_model(&app)?;
 
     let file_path = PathBuf::from(&path);
+    check_image_input(&file_path)?;
     if !file_path.exists() {
         return Err(format!("Fichier introuvable : {path}"));
     }
@@ -100,7 +110,7 @@ pub async fn process_batch_images(
             .unwrap_or("inconnu")
             .to_string();
 
-        let progress = match process_one_file(&file_path, &options) {
+        let progress = match check_image_input(&file_path).map_err(anyhow::Error::msg).and_then(|_| process_one_file(&file_path, &options)) {
             Ok(data_url) => BatchProgress {
                 index,
                 total,
